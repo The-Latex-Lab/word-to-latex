@@ -81,6 +81,10 @@ Then replace each citation with `\cite{key}` and compile with BibTeX or Biber. R
 
 `pandoc paper.tex -o paper.docx`, or in Overleaf: File, then Download, then Export as Word (.docx). Both keep the content, not the LaTeX layout.
 
+## The book
+
+[The Researcher's Guide to LaTeX Formatting](latex-formatting-guide.pdf) (PDF, 25 pages), also published on Google Books. It covers Word to LaTeX and PDF to LaTeX conversion, journal templates (IEEEtran, elsarticle, svjour3, LNCS, acmart, MDPI), the 10 most common compilation errors, thesis formatting, BibTeX and journal submission systems. It was written before the guide above, so where the two differ on Word to LaTeX, follow the guide above.
+
 ## Word to LaTeX conversion by TheLaTeXLab
 
 If you'd rather not do it yourself: our LaTeX specialists convert Word papers into your journal's template by hand, rebuild the tables, equations, figures and references, and compile every file before delivery. [Word to LaTeX conversion](https://thelatexlab.com/word-to-latex/), from $149.
@@ -91,4 +95,4 @@ Contact: [help@thelatexlab.com](mailto:help@thelatexlab.com)
 
 ## Licence
 
-The filter and the example files (`filters/`, `example/`) are MIT, see [LICENSE](LICENSE). This README is free for personal and educational use; share it with attribution, not for commercial reproduction. © 2026 TheLaTeXLab.
+The filter and the example files (`filters/`, `example/`) are MIT, see [LICENSE](LICENSE). The book PDF and this README are free for personal and educational use; share them with attribution, not for commercial reproduction. © 2026 TheLaTeXLab.
