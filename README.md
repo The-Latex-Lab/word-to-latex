@@ -1,93 +1,94 @@
-# Word to LaTeX: The Researcher's Guide to LaTeX Formatting
+# Word to LaTeX: convert a .docx file to LaTeX with Pandoc
 
-**Convert Word to LaTeX. Convert PDF to LaTeX. Format for Springer, Elsevier, IEEE, ACM, MDPI, and arXiv — submission-ready, guaranteed to compile.**
+Start from your journal's LaTeX template, convert the Word file with Pandoc, and paste the converted body into the template. Text, headings, footnotes and Word equations convert well. Captions, image sizes, labels, tables and references need fixing afterwards. The Lua filter in this repo fixes the first three for you.
 
-A free, practical reference for researchers, PhD students, and postdocs who need clean LaTeX for journal submissions and university thesis formatting. No beginner tutorials. No filler. Just the exact workflows, template fixes, and error solutions that come up after you already know the basics.
+Full guide with every step explained: [How to convert Word to LaTeX](https://thelatexlab.com/blog/how-to-convert-word-to-latex/). Tested with Pandoc 3.14.
 
-Covers:
-- Word to LaTeX and DOCX to LaTeX conversion (Pandoc workflow + manual fixes)
-- PDF to LaTeX conversion (Mathpix, Nougat, hybrid approach)
-- Journal templates: IEEEtran, elsarticle (Elsevier), svjour3 / LNCS (Springer), acmart (ACM), MDPI
-- PhD and Masters thesis formatting in LaTeX
-- The 10 most common LaTeX compilation errors — exact messages, causes, fixes
-- BibTeX and BibLaTeX bibliography management
-- Submitting to Elsevier Editorial Manager, ScholarOne, and arXiv without errors
+## Convert
 
-📄 **[Download the free PDF guide](https://github.com/The-Latex-Lab/word-to-latex/blob/main/latex-formatting-guide.pdf)**
+Run these in the folder with your Word file.
 
----
+```bash
+# Body only (no preamble), ready to paste into a template
+pandoc paper.docx -o paper.tex
 
-## What's Inside
+# Keep the images (saved in ./media)
+pandoc paper.docx --extract-media=. -o paper.tex
 
-**Chapter 1 – Introduction**
-Who the guide is for and what problems it solves.
+# Zotero, Mendeley or EndNote citations as \autocite (or --natbib for \citep), plus the .bib file
+pandoc paper.docx -f docx+citations --biblatex -o paper.tex
+pandoc paper.docx -f docx+citations -t bibtex -o refs.bib
+```
 
-**Chapter 2 – Converting Word Documents to LaTeX**
-Two-stage workflow using Pandoc: automated conversion + manual adaptation to journal templates. Includes common output issues and fixes.
+Overleaf's Word import (New project, then Import, then Word document) runs Pandoc too, so the same fixes apply.
 
-**Chapter 3 – Converting PDF to LaTeX**
-When and how to convert PDFs, including Mathpix, Meta's Nougat, and the hybrid manual approach.
+## Fix the output with word-cleanup.lua
 
-**Chapter 4 – The 10 Most Common LaTeX Compilation Errors**
-Exact error messages, causes, and fixes for every error researchers encounter — from `Undefined control sequence` to corrupted auxiliary files.
-To see what changed between a version that compiled and one that doesn't: [LaTeXdiff online](https://thelatexlab.com/latexdiff-online/). For errors you can't fix yourself: [LaTeX error fixing](https://thelatexlab.com/fix-latex-errors/).
+```bash
+pandoc paper.docx --extract-media=. --lua-filter=filters/word-cleanup.lua -o paper.tex
+```
 
-**Chapter 5 – Formatting for Major Journal Templates**
-Template-specific guidance for IEEE (IEEEtran), Elsevier (elsarticle), Springer (svjour3 / LNCS), ACM (acmart), and MDPI — including the exact mistakes most researchers make.
-Per journal: [IEEE](https://thelatexlab.com/ieee-latex-formatting/), [Elsevier](https://thelatexlab.com/elsevier-latex-formatting/), [Springer](https://thelatexlab.com/springer-latex-formatting/), [ACM](https://thelatexlab.com/acm-latex-formatting/), [MDPI](https://thelatexlab.com/mdpi-latex-formatting/), [Wiley](https://thelatexlab.com/wiley-journal-formatting/).
+[`filters/word-cleanup.lua`](filters/word-cleanup.lua) fixes four things Pandoc leaves behind:
 
-**Chapter 6 – PhD Thesis Formatting in LaTeX**
-Structure, essential packages, margin/spacing requirements, and converting a Word thesis to LaTeX.
-By country: [USA](https://thelatexlab.com/thesis-formatting-usa/), [Australia](https://thelatexlab.com/thesis-formatting-australia/), [Germany](https://thelatexlab.com/dissertation-formatting-germany/).
+| Problem after Pandoc | What the filter does |
+|---|---|
+| Word puts "Table 1:" in the caption text, so LaTeX prints "Table 1: Table 1: ..." | Removes the typed number |
+| Figures and tables have no `\label` | Adds `fig:1`, `tab:1`, ... |
+| The text says "see Table 1" as plain text | Turns it into `Table~\ref{tab:1}` |
+| Images keep Word's size in inches (`width=8.33333in`) | Sets `width=\linewidth` |
 
-**Chapter 7 – Bibliography Management That Actually Works**
-BibTeX vs. BibLaTeX, the correct 4-command compilation sequence, and the most common .bib mistakes.
-Free tools: [BibTeX generator](https://thelatexlab.com/bibtex-generator/), [DOI to BibTeX](https://thelatexlab.com/doi-to-bibtex/), [arXiv to BibTeX](https://thelatexlab.com/arxiv-to-bibtex/), [BibTeX to APA](https://thelatexlab.com/bibtex-to-apa/).
+Try it on the sample in [`example/`](example/): `cd example && sh test.sh`. It converts `sample.docx` with and without the filter, compiles both with pdflatex, and checks the result. `make-sample.py` rebuilds `sample.docx` with captions numbered the way Word numbers them.
 
-**Chapter 8 – Submitting to Journal Systems Without Losing Your Mind**
-Elsevier Editorial Manager, ScholarOne, and arXiv — why submissions fail and how to fix them. Includes a universal pre-submission checklist.
-arXiv specifically: [arXiv LaTeX formatting](https://thelatexlab.com/arxiv-latex-formatting/). Resubmitting with changes marked: [LaTeX resubmission changes](https://thelatexlab.com/latex-resubmission-changes/).
+## Paste it into your template
 
-**Chapter 9 – Quick Reference**
-Essential packages, compilation commands, and emergency fixes on one page.
+Open your journal's template, paste the converted body between `\begin{document}` and `\end{document}`, and move the title, authors and abstract into the template's own commands. The converted tables and images need these packages if the template does not load them:
 
----
+```latex
+\usepackage{longtable,booktabs,array,calc,multirow}
+\usepackage{graphicx}
+```
 
-## Who This Is For
+`longtable` does not work in two-column templates such as IEEE's: see [converting a Word paper to IEEE format](https://thelatexlab.com/blog/convert-word-to-latex-ieee/). For a thesis, do the same chapter by chapter: see [converting a thesis from Word to LaTeX](https://thelatexlab.com/blog/format-phd-thesis-in-latex/).
 
-- PhD students converting a Word thesis to LaTeX
-- Researchers reformatting a paper for a specific journal template
-- Anyone stuck on a LaTeX compilation error with a submission deadline tomorrow
-- Authors submitting to Editorial Manager, ScholarOne, or arXiv
+## Tables
 
-This guide assumes you know what LaTeX is and have compiled at least one document before. It is **not** a beginner LaTeX tutorial — it covers the practical problems that come after you know the basics.
+Pandoc keeps merged cells but writes every table as a `longtable` with fixed widths. Rebuild each one for the journal:
 
----
+| In Word | In LaTeX |
+|---|---|
+| Cells merged across columns | `\multicolumn{2}{c}{...}` |
+| Cells merged down rows | `\multirow{2}{*}{...}` (multirow) |
+| Borders | `\toprule`, `\midrule`, `\bottomrule` (booktabs) |
+| Fixed column widths | `p{3cm}`, or `X` columns in tabularx |
+| Shaded rows or cells | `\rowcolor{gray!15}`, `\cellcolor` (xcolor with the `table` option) |
+| A table across pages | `longtable` |
+| Caption and cross-reference | `\caption`, `\label`, `\ref` |
 
-## Professional LaTeX Services by TheLaTeXLab
+## Equations
 
-**[TheLaTeXLab.com](https://thelatexlab.com)** offers:
+Equations made with Word's equation editor come out as LaTeX math. MathType and the old Equation Editor store equations differently: see [Word equations to LaTeX](https://thelatexlab.com/blog/convert-word-to-latex-equations/).
 
-FOR RESEARCHERS AND STUDENTS
+## References
 
-- [Word to LaTeX Conversion](https://thelatexlab.com/word-to-latex/) - Your Word paper converted to LaTeX that compiles, with equations, tables, figures, and a BibTeX bibliography, in your journal's template if needed. From $149.
-- [PDF to LaTeX Conversion](https://thelatexlab.com/pdf-to-latex/) - Digital or scanned PDFs rebuilt as editable LaTeX by a LaTeX specialist, including every equation. From $149 for digital PDFs and $249 for scanned PDFs.
-- [Journal Formatting](https://thelatexlab.com/journal-formatting-services/) - Your manuscript formatted to the journal's LaTeX class and author guidelines: Springer Nature, Elsevier, IEEE, ACM, MDPI, Wiley, arXiv, and more. From $149 in LaTeX, or $99 in Word.
-- [Thesis and Dissertation Formatting](https://thelatexlab.com/thesis-latex-formatting/) - Your thesis in your university's LaTeX template and graduate school rules, including theses by publication. From $599.
-- [LaTeX Typesetting](https://thelatexlab.com/latex-typesetting-services/) - Camera-ready conference papers for LNCS, IEEE, and ACM, and books, from text-led books to technical books full of equations and code. From $149 for papers and $499 for books.
+- Zotero, Mendeley or EndNote citations in the Word file: Pandoc converts them (above).
+- Zotero library: File, then Export Library, BibTeX.
+- Mendeley or EndNote: export RIS and convert it with the [RIS to BibTeX converter](https://thelatexlab.com/ris-to-bibtex/).
+- References typed by hand that have DOIs: [DOI to BibTeX](https://thelatexlab.com/doi-to-bibtex/).
 
-FOR UNIVERSITIES, PUBLISHERS, LABS, AND COMPANIES
+Then replace each citation with `\cite{key}` and compile with BibTeX or Biber. References showing as [?]: see [BibTeX not working](https://thelatexlab.com/blog/bibtex-not-working/).
 
-- [Accessible University Templates](https://thelatexlab.com/latex-thesis-template-ada-wcag/) - Thesis, dissertation, and course templates rebuilt to meet ADA Title II and WCAG 2.1 AA, plus remediation of published PDFs. We are building the LaTeX thesis template for Purdue University.
-- [Publisher Services](https://thelatexlab.com/publisher-services/) - LaTeX typesetting of articles, issues, and proceedings, JATS XML conversion, and accessible PDF/UA-2 and HTML output.
-- [Class Files and Author Templates](https://thelatexlab.com/latex-template-service-for-publishers/) - Journal, proceedings, and book-series class files and Overleaf author templates built to your house style.
-- [Custom LaTeX Templates](https://thelatexlab.com/latex-template-development/)- Templates for research labs, companies, and authors: reports, documentation, books, and course materials.
-- [LaTeX Accessibility](https://thelatexlab.com/latex-accessibility-services/) - Tagged PDF/UA-2 and HTML output, alt text, MathML, PDF remediation, and accessible Beamer slides.
+## Back to Word
 
-📧 [help@thelatexlab.com](mailto:help@thelatexlab.com)
+`pandoc paper.tex -o paper.docx`, or in Overleaf: File, then Download, then Export as Word (.docx). Both keep the content, not the LaTeX layout.
 
----
+## Word to LaTeX conversion by TheLaTeXLab
 
-## License
+If you'd rather not do it yourself: our LaTeX specialists convert Word papers into your journal's template by hand, rebuild the tables, equations, figures and references, and compile every file before delivery. [Word to LaTeX conversion](https://thelatexlab.com/word-to-latex/), from $149.
 
-Free for personal and educational use. You may share with attribution. Not for commercial reproduction. © 2026 TheLaTeXLab
+Other services: [PDF to LaTeX](https://thelatexlab.com/pdf-to-latex/), [journal formatting](https://thelatexlab.com/journal-formatting-services/) ([IEEE](https://thelatexlab.com/ieee-latex-formatting/), [Elsevier](https://thelatexlab.com/elsevier-latex-formatting/), [Springer](https://thelatexlab.com/springer-latex-formatting/), [ACM](https://thelatexlab.com/acm-latex-formatting/), [MDPI](https://thelatexlab.com/mdpi-latex-formatting/), [arXiv](https://thelatexlab.com/arxiv-latex-formatting/)), [thesis formatting](https://thelatexlab.com/thesis-latex-formatting/), [LaTeX error fixing](https://thelatexlab.com/fix-latex-errors/). Free tools: [thelatexlab.com/tools](https://thelatexlab.com/tools/).
+
+Contact: [help@thelatexlab.com](mailto:help@thelatexlab.com)
+
+## Licence
+
+The filter and the example files (`filters/`, `example/`) are MIT, see [LICENSE](LICENSE). This README is free for personal and educational use; share it with attribution, not for commercial reproduction. © 2026 TheLaTeXLab.

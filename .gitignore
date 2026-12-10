@@ -1,0 +1,7 @@
+example/*.aux
+example/*.log
+example/*.out
+example/*.pdf
+example/*.txt
+example/body.tex
+example/media/
