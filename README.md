@@ -30,18 +30,23 @@ When and how to convert PDFs, including Mathpix, Meta's Nougat, and the hybrid m
 
 **Chapter 4 – The 10 Most Common LaTeX Compilation Errors**
 Exact error messages, causes, and fixes for every error researchers encounter — from `Undefined control sequence` to corrupted auxiliary files.
+To see what changed between a version that compiled and one that doesn't: [LaTeXdiff online](https://thelatexlab.com/latexdiff-online/). For errors you can't fix yourself: [LaTeX error fixing](https://thelatexlab.com/fix-latex-errors/).
 
 **Chapter 5 – Formatting for Major Journal Templates**
 Template-specific guidance for IEEE (IEEEtran), Elsevier (elsarticle), Springer (svjour3 / LNCS), ACM (acmart), and MDPI — including the exact mistakes most researchers make.
+Per journal: [IEEE](https://thelatexlab.com/ieee-latex-formatting/), [Elsevier](https://thelatexlab.com/elsevier-latex-formatting/), [Springer](https://thelatexlab.com/springer-latex-formatting/), [ACM](https://thelatexlab.com/acm-latex-formatting/), [MDPI](https://thelatexlab.com/mdpi-latex-formatting/), [Wiley](https://thelatexlab.com/wiley-journal-formatting/).
 
 **Chapter 6 – PhD Thesis Formatting in LaTeX**
 Structure, essential packages, margin/spacing requirements, and converting a Word thesis to LaTeX.
+By country: [USA](https://thelatexlab.com/thesis-formatting-usa/), [Australia](https://thelatexlab.com/thesis-formatting-australia/), [Germany](https://thelatexlab.com/dissertation-formatting-germany/).
 
 **Chapter 7 – Bibliography Management That Actually Works**
 BibTeX vs. BibLaTeX, the correct 4-command compilation sequence, and the most common .bib mistakes.
+Free tools: [BibTeX generator](https://thelatexlab.com/bibtex-generator/), [DOI to BibTeX](https://thelatexlab.com/doi-to-bibtex/), [arXiv to BibTeX](https://thelatexlab.com/arxiv-to-bibtex/), [BibTeX to APA](https://thelatexlab.com/bibtex-to-apa/).
 
 **Chapter 8 – Submitting to Journal Systems Without Losing Your Mind**
 Elsevier Editorial Manager, ScholarOne, and arXiv — why submissions fail and how to fix them. Includes a universal pre-submission checklist.
+arXiv specifically: [arXiv LaTeX formatting](https://thelatexlab.com/arxiv-latex-formatting/). Resubmitting with changes marked: [LaTeX resubmission changes](https://thelatexlab.com/latex-resubmission-changes/).
 
 **Chapter 9 – Quick Reference**
 Essential packages, compilation commands, and emergency fixes on one page.
